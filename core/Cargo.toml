@@ -1,0 +1,11 @@
+[package]
+name = "hummingbird-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Domain models and status logic for Hummingbird"
+
+[dependencies]
+chrono.workspace = true
+serde.workspace = true
+parking_lot.workspace = true

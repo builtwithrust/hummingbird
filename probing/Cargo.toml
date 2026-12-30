@@ -1,0 +1,27 @@
+[package]
+name = "hummingbird-probing"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "ICMP monitor engine for Hummingbird"
+
+[dependencies]
+hummingbird-core.workspace = true
+hummingbird-storage.workspace = true
+chrono.workspace = true
+parking_lot.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+anyhow.workspace = true
+
+[target.'cfg(not(windows))'.dependencies]
+surge-ping = "0.8"
+rand = "0.8"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_Networking_WinSock",
+    "Win32_System_IO",
+] }
