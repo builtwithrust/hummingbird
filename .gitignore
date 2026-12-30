@@ -1,0 +1,20 @@
+# Rust
+/target/
+**/target/
+Cargo.lock.bak
+
+# Tauri / Node
+tauri-app/node_modules/
+tauri-app/src-tauri/target/
+tauri-app/dist/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vs/
+.idea/
+
+# Local outputs
+/dist/*
+!/dist/.gitkeep

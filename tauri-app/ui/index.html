@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hummingbird</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="updates.css" />
+  <script src="theme-init.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="titlebar">
+      <div class="brand" data-tauri-drag-region>
+        <img src="logo.png" alt="" width="20" height="20" data-tauri-drag-region />
+        <span data-tauri-drag-region>Hummingbird</span>
+      </div>
+      <div class="titlebar-drag" data-tauri-drag-region></div>
+      <div class="titlebar-actions">
+        <form id="addHostForm" class="add-host-form" action="#" autocomplete="off">
+          <input id="newHost" type="text" placeholder="Host or IP" spellcheck="false" autocomplete="off" />
+          <button id="addHost" class="icon-btn" type="submit" title="Add host">+</button>
+        </form>
+        <button id="toggleTheme" class="icon-btn theme-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 16 16" aria-hidden="true">
+            <path fill="currentColor" d="M13.5 9.1A5.8 5.8 0 0 1 6.9 2.5 5.9 5.9 0 1 0 13.5 9.1Z"/>
+          </svg>
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 16 16" aria-hidden="true">
+            <path fill="currentColor" d="M8 11.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM8 1.2c.4 0 .7.3.7.7v1.2a.7.7 0 1 1-1.4 0V1.9c0-.4.3-.7.7-.7Zm0 11c.4 0 .7.3.7.7v1.2a.7.7 0 1 1-1.4 0v-1.2c0-.4.3-.7.7-.7ZM1.9 7.3h1.2a.7.7 0 1 1 0 1.4H1.9a.7.7 0 1 1 0-1.4Zm11 0h1.2a.7.7 0 1 1 0 1.4h-1.2a.7.7 0 1 1 0-1.4ZM3.4 3.4a.7.7 0 0 1 1 0l.8.8a.7.7 0 1 1-1 1l-.8-.8a.7.7 0 0 1 0-1Zm7.4 7.4a.7.7 0 0 1 1 0l.8.8a.7.7 0 1 1-1 1l-.8-.8a.7.7 0 0 1 0-1ZM12.6 3.4a.7.7 0 0 1 0 1l-.8.8a.7.7 0 1 1-1-1l.8-.8a.7.7 0 0 1 1 0ZM4.2 11.6a.7.7 0 0 1 0 1l-.8.8a.7.7 0 1 1-1-1l.8-.8a.7.7 0 0 1 1 0Z"/>
+          </svg>
+        </button>
+        <button id="openSettings" class="icon-btn" type="button" title="Settings">⚙</button>
+        <button id="openHelp" class="icon-btn help-btn" type="button" title="Help" aria-label="Help">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path fill="currentColor" d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm0 10.2a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7Zm1.05-3.35c-.42.28-.55.42-.55.85V9.5H7.4v-.4c0-.82.42-1.28 1-1.66.48-.32.7-.52.7-.92 0-.48-.4-.78-.95-.78-.62 0-1.02.38-1.08 1.02H5.85C5.98 5.5 6.85 4.7 8.2 4.7c1.35 0 2.25.72 2.25 1.82 0 .78-.42 1.28-1.4 1.83Z"/>
+          </svg>
+        </button>
+        <button id="openAbout" class="icon-btn help-btn" type="button" title="About" aria-label="About">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path fill="currentColor" d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm0 3.1a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm-.75 2.9h1.5v4h-1.5v-4Z"/>
+          </svg>
+        </button>
+        <button id="winMin" class="caption-btn" type="button" title="Minimize">─</button>
+        <button id="winMax" class="caption-btn" type="button" title="Maximize" aria-label="Maximize">
+          <svg id="winMaxIcon" class="caption-icon" viewBox="0 0 12 12" aria-hidden="true">
+            <rect x="2" y="2" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.25"/>
+          </svg>
+          <svg id="winRestoreIcon" class="caption-icon hidden" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M3.5 4.5h7v7h-7zM1.5 8.5V1.5H8.5" fill="none" stroke="currentColor" stroke-width="1.25"/>
+          </svg>
+        </button>
+        <button id="winClose" class="caption-btn caption-btn-close" type="button" title="Close">✕</button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="toolbar">
+        <label>Group</label>
+        <select id="group"></select>
+        <label>Layout</label>
+        <select id="layout">
+          <option value="table" selected>Table</option>
+          <option value="tiles">Tiles</option>
+        </select>
+        <label>Range</label>
+        <select id="range">
+          <option value="1">1min</option>
+          <option value="5" selected>5min</option>
+          <option value="10">10min</option>
+          <option value="15">15min</option>
+          <option value="60">1h</option>
+          <option value="120">2h</option>
+          <option value="240">4h</option>
+          <option value="480">8h</option>
+          <option value="1440">1d</option>
+          <option value="10080">7d</option>
+          <option value="43200">1mo</option>
+          <option value="259200">6mo</option>
+          <option value="525600">1y</option>
+        </select>
+        <div class="spacer"></div>
+        <div id="pager" class="pager hidden">
+          <button id="prevPage" type="button" title="Previous">‹</button>
+          <span id="pageText">Page 1 / 1</span>
+          <button id="nextPage" type="button" title="Next">›</button>
+        </div>
+      </div>
+
+      <div id="tableView" class="table-view">
+        <div class="hosts-pane" id="hostsPane">
+          <div class="hosts-pane-head">
+            <span class="hosts-title">Hosts</span>
+            <label class="check inline" title="On: keep hosts ordered by status (Offline first). Off: click column headers to sort.">
+              <input id="autoReorder" type="checkbox" checked />
+              <span>Status order</span>
+            </label>
+          </div>
+          <div class="hosts-table-wrap">
+            <table class="hosts-table">
+              <thead>
+                <tr>
+                  <th data-sort="name">Name</th>
+                  <th data-sort="address">IP/Hostname</th>
+                  <th data-sort="status">Status</th>
+                  <th data-sort="last">Last</th>
+                  <th data-sort="min">Min</th>
+                  <th data-sort="max">Max</th>
+                  <th data-sort="avg">Avg</th>
+                  <th data-sort="loss">Loss</th>
+                </tr>
+              </thead>
+              <tbody id="hostsBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="splitter" id="splitter" title="Drag to resize"></div>
+        <div class="chart-pane">
+          <div class="chart-pane-head">
+            <div id="detailStats" class="detail-stats">
+              <span>Last <b id="statLast">—</b></span>
+              <span>Min <b id="statMin">—</b></span>
+              <span>Avg <b id="statAvg">—</b></span>
+              <span>Max <b id="statMax">—</b></span>
+              <span>Loss <b id="statLoss">—</b></span>
+              <span>Pts <b id="statPts">0</b></span>
+            </div>
+            <div id="detailHostName" class="detail-host">Select a host</div>
+          </div>
+          <div class="detail-chart-wrap">
+            <canvas id="detailChart"></canvas>
+            <div id="chartCrosshair" class="chart-crosshair hidden" aria-hidden="true">
+              <div class="crosshair-v"></div>
+              <div class="crosshair-h"></div>
+              <div class="crosshair-dot"></div>
+            </div>
+            <div id="chartTip" class="chart-tip hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tilesView" class="tiles-view hidden">
+        <div id="grid" class="grid"></div>
+      </div>
+
+      <div id="status" class="status-bar">Starting…</div>
+    </main>
+  </div>
+
+  <div id="notifyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="notifyTitle">
+    <div class="modal-card notify-card">
+      <div class="notify-head">
+        <div id="notifyIcon" class="notify-icon" aria-hidden="true"></div>
+        <div class="notify-copy">
+          <h2 id="notifyTitle">Notice</h2>
+          <p id="notifyMessage" class="notify-message"></p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <div class="spacer"></div>
+        <button id="notifyCancel" class="hidden" type="button">Cancel</button>
+        <button id="notifyOk" class="primary" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2>Edit host</h2>
+      <label>Name <input id="editName" type="text" /></label>
+      <label>IP/Hostname <input id="editAddress" type="text" spellcheck="false" autocomplete="off" /></label>
+      <label class="combo-field">
+        Group
+        <div class="combo" id="editGroupCombo">
+          <input id="editTag" type="text" spellcheck="false" autocomplete="off" placeholder="Optional group" />
+          <button type="button" class="combo-toggle" id="editGroupToggle" title="Show groups" aria-label="Show groups">▾</button>
+          <ul id="editGroupList" class="combo-list hidden" role="listbox"></ul>
+        </div>
+      </label>
+      <div class="row">
+        <label>Interval ms <input id="editInterval" type="number" min="100" step="100" /></label>
+        <label>Timeout ms <input id="editTimeout" type="number" min="100" step="100" /></label>
+      </div>
+      <label class="check"><input id="editEnabled" type="checkbox" /> Enabled</label>
+      <div class="modal-actions">
+        <div class="spacer"></div>
+        <button id="editCancel" type="button">Cancel</button>
+        <button id="editSave" class="primary" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card settings-card">
+      <div class="settings-header">
+        <h2>Settings</h2>
+      </div>
+
+      <div class="settings-tabs" role="tablist">
+        <button type="button" class="settings-tab active" data-tab="monitoring" role="tab" aria-selected="true">Monitoring</button>
+        <button type="button" class="settings-tab" data-tab="appearance" role="tab" aria-selected="false">Appearance</button>
+        <button type="button" class="settings-tab" data-tab="database" role="tab" aria-selected="false">Database</button>
+      </div>
+
+      <div class="settings-body">
+        <section id="settingsTabMonitoring" class="settings-panel active" role="tabpanel">
+          <div class="settings-section">
+            <h3>Thresholds (ms)</h3>
+            <div class="field-grid three">
+              <label class="field">
+                <span>OK ≤</span>
+                <input id="setOk" type="number" min="1" step="1" />
+              </label>
+              <label class="field">
+                <span>Warning ≤</span>
+                <input id="setWarn" type="number" min="1" step="1" />
+              </label>
+              <label class="field">
+                <span>Critical ≤</span>
+                <input id="setCrit" type="number" min="1" step="1" />
+              </label>
+            </div>
+            <p class="hint">OK green → Warning amber → Critical red → Offline purple (timeout / above Critical).</p>
+          </div>
+
+          <div class="settings-section">
+            <h3>Probe defaults</h3>
+            <div class="field-grid three">
+              <label class="field">
+                <span>Interval (ms)</span>
+                <input id="setInterval" type="number" min="100" step="100" />
+              </label>
+              <label class="field">
+                <span>Timeout (ms)</span>
+                <input id="setTimeout" type="number" min="100" step="100" />
+              </label>
+              <label class="field">
+                <span>Max concurrent</span>
+                <input id="setConcurrent" type="number" min="8" step="1" />
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>Probe scope</h3>
+            <label class="check">
+              <input id="setMonitorAll" type="checkbox" />
+              <span>Monitor all hosts (ignore group filter)</span>
+            </label>
+            <p class="hint">Off: only hosts in the current group filter are probed. On: every enabled host is probed.</p>
+          </div>
+        </section>
+
+        <section id="settingsTabAppearance" class="settings-panel" role="tabpanel" hidden>
+          <div class="settings-section">
+            <h3>Theme</h3>
+            <label class="field">
+              <span>Color mode</span>
+              <select id="setUiTheme">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+                <option value="system">System</option>
+              </select>
+            </label>
+            <p class="hint">System follows your OS light/dark setting. The title-bar button toggles Light/Dark quickly.</p>
+          </div>
+        </section>
+
+        <section id="settingsTabDatabase" class="settings-panel" role="tabpanel" hidden>
+          <div class="settings-section">
+            <h3>Database location</h3>
+            <p id="setDbPath" class="path-line"></p>
+            <p class="hint">Database, settings, and backups are stored next to hummingbird.exe.</p>
+            <label class="check">
+              <input id="setPersistHistory" type="checkbox" />
+              <span>Save probe history to database</span>
+            </label>
+            <p class="hint">Off: live stats and charts stay in memory only for this session (hosts are still saved). On: every probe is written to hummingbird.db.</p>
+            <label class="field">
+              <span>Retention (days)</span>
+              <input id="setRetentionDays" type="number" min="0" max="3650" step="1" placeholder="0 = keep forever" />
+            </label>
+            <p class="hint">When history is saved, prune samples older than this many days (0 = never prune).</p>
+          </div>
+
+          <div class="settings-section">
+            <h3>Backup / archive</h3>
+            <div class="field-grid two">
+              <label class="field">
+                <span>Auto-backup</span>
+                <select id="setBackupFreq">
+                  <option>Off</option>
+                  <option>Daily</option>
+                  <option>Weekly</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Keep last</span>
+                <input id="setBackupKeep" type="number" min="1" max="365" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Backup folder</span>
+              <input id="setBackupFolder" type="text" spellcheck="false" />
+            </label>
+            <p id="setLastBackup" class="hint"></p>
+          </div>
+        </section>
+      </div>
+
+      <div class="modal-actions settings-actions">
+        <div class="spacer"></div>
+        <button id="settingsCancel" type="button">Cancel</button>
+        <button id="settingsSave" class="primary" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="helpModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card settings-card help-card">
+      <div class="settings-header">
+        <h2 id="helpTitle">Help</h2>
+      </div>
+
+      <div class="settings-tabs" role="tablist">
+        <button type="button" class="help-tab settings-tab active" data-help-tab="usage" role="tab" aria-selected="true">How to use</button>
+        <button type="button" class="help-tab settings-tab" data-help-tab="attributions" role="tab" aria-selected="false">Attributions</button>
+        <button type="button" class="help-tab settings-tab" data-help-tab="limits" role="tab" aria-selected="false">Limitations</button>
+      </div>
+
+      <div class="settings-body">
+        <section id="helpTabUsage" class="help-panel settings-panel active" role="tabpanel">
+          <div class="settings-section">
+            <h3>Add &amp; manage hosts</h3>
+            <ul class="help-list">
+              <li>Type a host or IP in the title bar and press <kbd>Enter</kbd> or click <strong>+</strong>.</li>
+              <li>Each address can appear only once.</li>
+              <li>Hover a row or tile for <strong>Edit</strong> / <strong>Delete</strong>.</li>
+              <li>Uncheck <strong>Enabled</strong> in Edit to pause probing — disabled hosts sit greyed at the bottom.</li>
+            </ul>
+          </div>
+          <div class="settings-section">
+            <h3>Dashboard</h3>
+            <ul class="help-list">
+              <li><strong>Group</strong> filters which hosts you see (and which are probed, unless “Monitor all” is on).</li>
+              <li><strong>Layout</strong> switches Table and Tiles.</li>
+              <li><strong>Range</strong> sets the chart time window.</li>
+              <li><strong>Status order</strong> (table): Offline → Critical → Warning → Ok. Turn it off to sort by column headers.</li>
+              <li>Select a host to open its latency chart. Hover the chart for status, ms, and age.</li>
+            </ul>
+          </div>
+          <div class="settings-section">
+            <h3>Status colors</h3>
+            <ul class="help-list">
+              <li><span class="help-swatch ok"></span> OK — within OK threshold</li>
+              <li><span class="help-swatch warn"></span> Warn — above OK, within Warning</li>
+              <li><span class="help-swatch crit"></span> Crit — above Warning, within Critical</li>
+              <li><span class="help-swatch off"></span> Offline — timeout / above Critical</li>
+            </ul>
+            <p class="hint">Thresholds are set under Settings → Monitoring.</p>
+          </div>
+        </section>
+
+        <section id="helpTabAttributions" class="help-panel settings-panel" role="tabpanel" hidden>
+          <div class="settings-section">
+            <h3>Icons</h3>
+            <p class="help-copy">
+              The hummingbird icon was drawn for this app (<code>assets/hummingbird-icon.svg</code>).
+            </p>
+          </div>
+          <div class="settings-section">
+            <h3>Runtime</h3>
+            <p class="help-copy">
+              Windows UI is hosted in
+              <a href="https://developer.microsoft.com/microsoft-edge/webview2/" class="help-link" data-url="https://developer.microsoft.com/microsoft-edge/webview2/">Microsoft Edge WebView2</a>.
+            </p>
+          </div>
+        </section>
+
+        <section id="helpTabLimits" class="help-panel settings-panel" role="tabpanel" hidden>
+          <div class="settings-section">
+            <h3>WebView2</h3>
+            <ul class="help-list">
+              <li>Hummingbird uses the system <strong>WebView2</strong> runtime (Edge), not a bundled browser.</li>
+              <li>On Windows 11 (and most Windows 10 PCs) it is already installed. Otherwise the app may prompt to install it.</li>
+              <li>Locked-down or offline machines without WebView2 cannot run the UI until the runtime is available.</li>
+            </ul>
+          </div>
+          <div class="settings-section">
+            <h3>Monitoring</h3>
+            <ul class="help-list">
+              <li>Probes use ICMP ping. Firewalls, VPNs, or missing privileges can block results.</li>
+              <li>Only one entry per IP/hostname is allowed.</li>
+              <li>Charts show recent samples for the selected range; very long ranges are downsampled.</li>
+            </ul>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="modal-actions settings-actions">
+        <div class="spacer"></div>
+        <button id="helpClose" class="primary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="aboutModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal-card settings-card about-card">
+      <div class="about-who">
+        <img src="logo.png" alt="" width="96" height="96" />
+        <h2 id="aboutTitle">Hummingbird</h2>
+        <p>Version <span id="aboutVersion">…</span></p>
+        <p class="about-links">Author: <a href="#" id="aboutAuthor" class="help-link"></a><br />GitHub: <a href="#" id="aboutRepository" class="help-link"></a></p>
+      </div>
+      <div id="updates" class="settings-section" data-name="Hummingbird" data-badge="openAbout"
+        data-note="Hummingbird restarts to update and misses a few seconds of pings."></div>
+      <div class="modal-actions settings-actions">
+        <div class="spacer"></div>
+        <button id="aboutClose" class="primary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script type="module" src="updates.js"></script>
+</body>
+</html>
