@@ -1,0 +1,119 @@
+# Tests every push and pull request. On main, a version in Cargo.toml that has no release yet is released.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+env:
+  TOOL: hummingbird
+  NAME: Hummingbird
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+      - run: cargo test --locked --workspace
+      - run: python -m unittest discover -s scripts -p "test_*.py"
+      - name: The window's own tests
+        working-directory: tauri-app
+        run: |
+          npm ci
+          cargo test --locked --manifest-path src-tauri/Cargo.toml
+          npm test
+      - name: Build the program
+        shell: pwsh
+        run: ./scripts/publish-win-x64.ps1
+      - run: python scripts/package.py zip ${{ env.TOOL }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            dist/*.zip
+            dist/version.txt
+            dist/release.md
+          if-no-files-found: error
+          retention-days: 14
+
+  # Apart from the build, so that nothing but this may write to the repo or see the signing key.
+  release:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Is this version out already?
+        id: out
+        run: |
+          gh api "repos/$GH_REPO/contents/Cargo.toml?ref=$GITHUB_SHA" -H "Accept: application/vnd.github.raw" > Cargo.toml
+          version=$(python -c "import re; print(re.search(r'^\[workspace\.package\][^\[]*?^version\s*=\s*\"(\d+\.\d+\.\d+)\"', open('Cargo.toml').read(), re.M | re.S).group(1))")
+          tag="v$version"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" --jq '.[].ref' | grep -qx "refs/tags/$tag"; then
+            echo "$tag is out already" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "new=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=yes" >> "$GITHUB_OUTPUT"
+          fi
+          rm Cargo.toml
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.out.outputs.new == 'yes'
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.out.outputs.new == 'yes'
+        with:
+          name: release
+          path: dist
+      - name: Sign the zip for this version
+        if: steps.out.outputs.new == 'yes'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::The secret UPDATE_SIGNING_KEY is not set, so the release can't be signed."
+            exit 1
+          fi
+          version=$(cat dist/version.txt)
+          [ "v$version" = "${{ steps.out.outputs.tag }}" ]
+          npx --yes @tauri-apps/cli@2.13.0 signer sign -p "" --app-version "$version" "dist/$TOOL-$version-win-x64.zip" > /dev/null
+          python scripts/package.py latest "$TOOL"
+      - name: Would an installed copy accept it?
+        if: steps.out.outputs.new == 'yes'
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+          version=$(cat dist/version.txt)
+          cargo run --locked -p app-update --example verify -- dist/latest.json "$TOOL" "dist/$TOOL-$version-win-x64.zip"
+      - name: Release
+        if: steps.out.outputs.new == 'yes'
+        run: |
+          tag="${{ steps.out.outputs.tag }}"
+          cd dist
+          gh release create "$tag" "$TOOL-${tag#v}-win-x64.zip" "$TOOL-${tag#v}-win-x64.zip.sig" latest.json \
+            --target "$GITHUB_SHA" --title "$NAME ${tag#v}" --notes-file release.md
+          echo "released $tag" >> "$GITHUB_STEP_SUMMARY"

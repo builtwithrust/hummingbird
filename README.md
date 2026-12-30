@@ -22,7 +22,6 @@ Visual multi-host ICMP ping monitor for Windows 10 and 11. It pings every host o
 ## Not built yet
 
 - No button to make a backup now, and none to restore one: a backup is a copy of `hummingbird.db` to put back by hand
-- No published release yet, so there is nothing to update from until the first one is out
 
 ## Requirements
 
@@ -56,6 +55,8 @@ pwsh ./scripts/publish-win-x64.ps1
 
 Produces `dist/hummingbird.exe` (no installer).
 
+Releases are made by the workflow in `.github/workflows/build.yml`, not by hand: it runs the tests, builds the exe, zips and signs it, and publishes it when the version in `Cargo.toml` has no release yet. Download the newest from [Releases](https://github.com/builtwithrust/hummingbird/releases/latest).
+
 ## Project layout
 
 | Path | Role |
@@ -65,7 +66,7 @@ Produces `dist/hummingbird.exe` (no installer).
 | `probing` | ICMP monitor engine |
 | `tauri-app` | Desktop UI: Tauri 2 shell (`src-tauri`) and plain HTML/CSS/JS (`ui`) |
 | `update` | Self-update: finds the newest release, checks its signature, swaps the exe, restarts |
-| `scripts` | `publish-win-x64.ps1`: builds the release exe into `dist` |
+| `scripts` | `publish-win-x64.ps1` builds the release exe into `dist`; `package.py` makes the zip and `latest.json` of a release |
 | `assets` | The icon (drawn for this app) |
 
 > Windows ICMP uses IP Helper (no Admin, no `ping.exe`). The ping code also has a `surge-ping` path for other systems, but the program is built and released for Windows only.
